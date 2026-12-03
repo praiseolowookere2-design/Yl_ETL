@@ -1,15 +1,18 @@
 import requests
 import json
 from datetime import date
+from airflow.decorators import task
+from airflow.models import Variable
 
-import os
-from dotenv import load_dotenv
-load_dotenv(dotenv_path='./.env')
+# import os
+# from dotenv import load_dotenv
+# load_dotenv(dotenv_path='./.env')
 
-API_KEY =os.getenv('API_KEY')
-CHANNEL = 'Mrbeast'
+API_KEY =Variable.get('API_KEY')
+CHANNEL = Variable.get('CHANNEL_HANDLE')
 max_results=50
 
+@task
 def get_playlist_id():
     try:
         playlist_url=F'https://youtube.googleapis.com/youtube/v3/channels?part=contentDetails&forHandle={CHANNEL}&key={API_KEY}'
@@ -23,7 +26,7 @@ def get_playlist_id():
         return playlist_id
     except requests.exceptions.RequestException as e:
      raise e
-    
+@task   
 def get_video_id(playlist_id):
    video_id=[]
    page_token=None
@@ -53,7 +56,7 @@ if __name__ == '__main__':
     playlist_id = get_playlist_id()
     video_id = get_video_id(playlist_id)
     print((video_id))
-
+@task 
 def get_video_data(video_id):
     extracted_data = []
 
@@ -79,9 +82,9 @@ def get_video_data(video_id):
         return extracted_data
     except requests.exceptions.RequestException as e:
        raise e
+@task 
 def save_to_json(data):
-    filename = f'video_data_{date.today()}.json'
-
+    filename =  f'/opt/airflow/data/video_data_{date.today()}.json'
     with open(filename, 'w', encoding='utf-8') as f:
         json.dump(data, f, indent=4, ensure_ascii=False)
     return filename

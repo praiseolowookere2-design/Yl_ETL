@@ -2,3 +2,10 @@ venv/
 .env
 video_data_*.json
 .vscode/
+logs/
+data/
+.env
+venv/
+logs/
+*.log
+__pycache__/
